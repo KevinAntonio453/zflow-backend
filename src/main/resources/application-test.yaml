@@ -1,0 +1,33 @@
+# =============================================================================
+# ZFlow — test profile overrides
+# =============================================================================
+# Used by JUnit / integration tests. Forces deterministic settings: fixed
+# JWT secret, separate database name, no S3 calls.
+# =============================================================================
+
+zflow:
+  jwt:
+    secret: test-only-secret-fixed-and-deterministic-for-junit-runs-32-chars-min
+    access-token-ttl-ms: 900000      # 15 min
+    refresh-token-ttl-ms: 3600000    # 1 h
+  aws:
+    s3:
+      bucket: zflow-test
+      endpoint: ""
+      path-style-access: false
+
+spring:
+  mongodb:
+    # Tests use Testcontainers; the URI is overridden in @DynamicPropertySource.
+    database: zflow-test
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.Miproyecto.ZFlow: DEBUG
+    org.springframework: WARN
+    org.mongodb.driver: ERROR

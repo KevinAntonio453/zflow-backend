@@ -1,0 +1,106 @@
+# =============================================================================
+# ZFlow — base application configuration
+# =============================================================================
+# Loaded for every profile. Per-profile overrides live in:
+#   - application-dev.yaml    (local development)
+#   - application-test.yaml   (JUnit / integration tests)
+#   - application-prod.yaml   (production)
+# =============================================================================
+
+spring:
+  application:
+    name: ZFlow
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  mongodb:
+    uri: ${MONGO_URI:mongodb://localhost:27017/zflow}
+    database: ${MONGO_DB:zflow}
+    auto-index-creation: true
+    uuid-representation: standard
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+  shutdown: graceful
+
+# =============================================================================
+# ZFlow custom properties
+# =============================================================================
+zflow:
+  api:
+    base-path: /api/v1
+  ai:
+    url: ${AI_SERVICE_URL:http://localhost:8001}
+  jwt:
+    # IMPORTANT: must be at least 32 chars (256 bits) for HS256.
+    # Override via JWT_SECRET env var. NEVER use the dev default in prod.
+    secret: ${JWT_SECRET:dev-only-secret-please-override-in-production-32-chars-min}
+    # Access token TTL in milliseconds (matches .env.example convention).
+    access-token-ttl-ms: ${JWT_EXPIRATION:3600000}
+    # Refresh token TTL in milliseconds.
+    refresh-token-ttl-ms: ${JWT_REFRESH_EXPIRATION:604800000}
+    issuer: zflow
+    header: Authorization
+    prefix: "Bearer "
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: "Authorization,Content-Type,Accept,Origin,X-Requested-With"
+    allow-credentials: true
+    max-age: 3600
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    s3:
+      bucket: ${AWS_S3_BUCKET:zflow-documentos}
+      # Empty in prod (use real AWS). Set to a LocalStack/MinIO URL in dev.
+      endpoint: ${AWS_S3_ENDPOINT:}
+      # true for LocalStack/MinIO, false for real AWS.
+      path-style-access: ${AWS_S3_PATH_STYLE:false}
+
+# =============================================================================
+# Actuator — base config
+# =============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    diskspace:
+      enabled: false
+  info:
+    env:
+      enabled: true
+
+# =============================================================================
+# OpenAPI / Swagger UI
+# =============================================================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: false
+
+# =============================================================================
+# Logging — base levels (per-profile overrides in application-{profile}.yaml)
+# =============================================================================
+logging:
+  level:
+    root: INFO
+    com.Miproyecto.ZFlow: INFO
+    org.springframework.data.mongodb: WARN
+    org.mongodb.driver: WARN

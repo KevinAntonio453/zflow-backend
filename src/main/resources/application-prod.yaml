@@ -1,0 +1,39 @@
+# =============================================================================
+# ZFlow — production profile overrides
+# =============================================================================
+# Use SPRING_PROFILES_ACTIVE=prod to activate. Restrictive CORS, no
+# LocalStack, JSON-style logs (to be wired with logstash-logback-encoder
+# when log aggregation is set up), hidden health details.
+# =============================================================================
+
+zflow:
+  cors:
+    # In prod, MUST be set to the real Angular origin(s) via CORS_ALLOWED_ORIGINS.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://zflow.example.com}
+    allowed-headers: "Authorization,Content-Type,Accept,Origin"
+  aws:
+    s3:
+      endpoint: ""  # empty -> use real AWS endpoint
+      path-style-access: false
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized
+      show-components: when_authorized
+  health:
+    mongo:
+      enabled: true
+  info:
+    env:
+      enabled: false  # don't leak env vars in prod
+
+logging:
+  pattern:
+    # ISO-8601 timestamps, no ANSI color, ready for log shippers.
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%t] %-40.40logger{39} : %m%n%wEx"
+  level:
+    root: WARN
+    com.Miproyecto.ZFlow: INFO
+    org.springframework: WARN
+    org.mongodb.driver: WARN

@@ -1,0 +1,51 @@
+# =============================================================================
+# ZFlow — development profile overrides
+# =============================================================================
+# Active by default. Use SPRING_PROFILES_ACTIVE=dev to force.
+# Friendly for local dev: verbose logs, health details exposed, permissive
+# CORS, LocalStack S3 endpoint.
+# =============================================================================
+
+zflow:
+  cors:
+    # Allow both Angular dev server (4200) and any port for testing tools.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:8080}
+  aws:
+    s3:
+      # Default to LocalStack on docker host. Override via AWS_S3_ENDPOINT.
+      endpoint: ${AWS_S3_ENDPOINT:http://localhost:4566}
+      path-style-access: true
+  bootstrap:
+    # Dev-only: seed a default admin user on first boot.
+    # Disable in CI by setting ZFLOW_BOOTSTRAP_ADMIN_ENABLED=false.
+    admin:
+      enabled: ${ZFLOW_BOOTSTRAP_ADMIN_ENABLED:true}
+      email: ${ZFLOW_BOOTSTRAP_ADMIN_EMAIL:admin@zflow.com}
+      password: ${ZFLOW_BOOTSTRAP_ADMIN_PASSWORD:Admin1234!}
+
+management:
+  endpoint:
+    health:
+      # Show every component detail for local debugging.
+      show-details: always
+      show-components: always
+  health:
+    mongo:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    try-it-out-enabled: true
+  # Springdoc 3.0+: expose the security schemes (added in Paso 6 via bean).
+
+logging:
+  level:
+    com.Miproyecto.ZFlow: DEBUG
+    org.springframework: INFO
+    org.springframework.web: INFO
+    org.springframework.data.mongodb: INFO
+    org.mongodb.driver: INFO
+    org.springframework.boot.actuate: INFO
