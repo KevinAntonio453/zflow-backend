@@ -79,7 +79,12 @@ management:
   health:
     diskspace:
       enabled: false
+    mongo:
+      enabled: false
+    mongodb:
+      enabled: false
   info:
+
     env:
       enabled: true
 

@@ -24,7 +24,10 @@ management:
   health:
     mongo:
       enabled: false  # Disable to avoid Atlas permission errors on 'local' DB
+    mongodb:
+      enabled: false
   info:
+
 
     env:
       enabled: false  # don't leak env vars in prod
