@@ -23,8 +23,9 @@ management:
       show-components: when_authorized
   health:
     mongo:
-      enabled: true
+      enabled: false  # Disable to avoid Atlas permission errors on 'local' DB
   info:
+
     env:
       enabled: false  # don't leak env vars in prod
 

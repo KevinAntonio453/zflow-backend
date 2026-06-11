@@ -11,5 +11,8 @@ public enum EstadoPaso {
     /** Step finished with rejection. */
     RECHAZADO,
     /** Step paused pending external input. */
-    PAUSADO
+    PAUSADO,
+    /** Step currently in progress. */
+    EN_PROCESO
 }
+
